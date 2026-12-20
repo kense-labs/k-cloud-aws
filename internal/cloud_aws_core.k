@@ -38,7 +38,7 @@ fn sha256(msg: const u8[:], out: u8[32]&) {
     while off < buf.len {
         for i in 0..16 {
             let p = off + i * 4;
-            w[i] = ((buf[p] as i64) << 24) | ((buf[p + 1] as i64) << 16) | ((buf[p + 2] as i64) << 8) | (buf[p + 3] as i64);
+            w[i] = ((buf[p] as i64) << 24) | ((buf[p + 1] as i64) << 16) | ((buf[p + 2] as i64) << 8) | buf[p + 3];
         }
         for i in 16..64 {
             let s0 = rotr32(w[i - 15], 7) ^ rotr32(w[i - 15], 18) ^ ((w[i - 15] & 4294967295) >> 3);

@@ -31,5 +31,18 @@ fn main() {
     );
     assert(!bad.ok && bad.rc == 2);
     assert(cloud_aws::aws_diagnostic(bad.rc) == "invalid_amz_timestamp");
+    assert(cloud_aws::aws_diagnostic(3) == "missing_aws_credentials_or_scope");
+    assert(cloud_aws::aws_diagnostic(99) == "unknown_error");
+    let e1 = cloud_aws::sign_request("PATCH", "/", "s3.amazonaws.com", "20261220T080000Z", "us-east-1", "s3", "AK", "SK", "");
+    assert(!e1.ok && e1.rc == 1);
+    let e3 = cloud_aws::sign_request("GET", "/", "s3.amazonaws.com", "20261220T080000Z", "", "s3", "AK", "SK", "");
+    assert(!e3.ok && e3.rc == 3);
+    let r_long = cloud_aws::sign_request(
+        "GET", "/", "s3.us-east-1.amazonaws.com", "20261220T080000Z",
+        "us-east-1", "s3", "AKIAEXAMPLE",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "hello",
+    );
+    assert(r_long.ok && r_long.signature.len == 64);
     print("E2E OK");
 }
