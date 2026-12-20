@@ -1,6 +1,6 @@
 # k-cloud-aws
 
-K0987 · 云请求签名适配 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0987 · 云请求签名适配 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 纯 K AWS Signature Version 4（SigV4）请求签名器，完整实现 FIPS 180-4 SHA-256、RFC 2104 HMAC-SHA256、规范请求拼接、四级派生密钥链与 Authorization 签发。
 
@@ -11,7 +11,7 @@ K0987 · 云请求签名适配 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) ·
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import cloud_aws;`：
 
 ```sh
-k add kense-labs/k-cloud-aws --version "^0.1.0"
+k add kense-labs/k-cloud-aws --version "^0.1.1"
 k lock
 k audit
 ```
