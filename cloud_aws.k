@@ -1,7 +1,7 @@
 namespace cloud_aws;
 
 import std;
-import .internal.core;
+import .internal.cloud_aws_core;
 
 struct SigV4Result {
     ok:            bool      = false,
@@ -30,10 +30,10 @@ fn sign_request(
     secret_key: const u8[:],
     payload:    const u8[:],
 ) -> SigV4Result {
-    if !core::valid_method(method) || uri.len == 0 || uri[0] != 47 || host.len == 0 {
+    if !cloud_aws_core::valid_method(method) || uri.len == 0 || uri[0] != 47 || host.len == 0 {
         return SigV4Result { ok: false, rc: 1, .. };
     }
-    if !core::is_amz_date(amz_date) {
+    if !cloud_aws_core::is_amz_date(amz_date) {
         return SigV4Result { ok: false, rc: 2, .. };
     }
     if region.len == 0 || service.len == 0 || access_key.len == 0 || secret_key.len == 0 {
@@ -49,9 +49,9 @@ fn sign_request(
     scope_buf.append("/aws4_request");
 
     var pay_dig: u8[32] = [0; 32];
-    core::sha256(payload, pay_dig);
+    cloud_aws_core::sha256(payload, pay_dig);
     var pay_hex: u8[>..] = [];
-    core::to_hex64(pay_dig[..], pay_hex);
+    cloud_aws_core::to_hex64(pay_dig[..], pay_hex);
 
     var creq: u8[>..] = [];
     creq.append(method); creq.push(10);
@@ -64,9 +64,9 @@ fn sign_request(
     creq.append(pay_hex[..]);
 
     var creq_dig: u8[32] = [0; 32];
-    core::sha256(creq[..], creq_dig);
+    cloud_aws_core::sha256(creq[..], creq_dig);
     var creq_hex: u8[>..] = [];
-    core::to_hex64(creq_dig[..], creq_hex);
+    cloud_aws_core::to_hex64(creq_dig[..], creq_hex);
 
     var sts: u8[>..] = [];
     sts.append("AWS4-HMAC-SHA256\n");
@@ -82,14 +82,14 @@ fn sign_request(
     var k_svc:   u8[32] = [0; 32];
     var k_sign:  u8[32] = [0; 32];
     var sig_dig: u8[32] = [0; 32];
-    core::hmac_sha256(k_secret[..], date_stamp, k_date);
-    core::hmac_sha256(k_date[..], region, k_reg);
-    core::hmac_sha256(k_reg[..], service, k_svc);
-    core::hmac_sha256(k_svc[..], "aws4_request", k_sign);
-    core::hmac_sha256(k_sign[..], sts[..], sig_dig);
+    cloud_aws_core::hmac_sha256(k_secret[..], date_stamp, k_date);
+    cloud_aws_core::hmac_sha256(k_date[..], region, k_reg);
+    cloud_aws_core::hmac_sha256(k_reg[..], service, k_svc);
+    cloud_aws_core::hmac_sha256(k_svc[..], "aws4_request", k_sign);
+    cloud_aws_core::hmac_sha256(k_sign[..], sts[..], sig_dig);
 
     var sig_hex: u8[>..] = [];
-    core::to_hex64(sig_dig[..], sig_hex);
+    cloud_aws_core::to_hex64(sig_dig[..], sig_hex);
 
     var auth: u8[>..] = [];
     auth.append("AWS4-HMAC-SHA256 Credential=");

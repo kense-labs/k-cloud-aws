@@ -1,4 +1,4 @@
-namespace core;
+namespace cloud_aws_core;
 
 import std;
 
