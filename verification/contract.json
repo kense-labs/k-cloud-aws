@@ -1,0 +1,8 @@
+{
+  "scope": "纯 K AWS Signature Version 4（SigV4）请求签名器，完整实现 FIPS 180-4 SHA-256、RFC 2104 HMAC-SHA256、规范请求拼接、四级派生密钥链与 Authorization 签发。",
+  "domain": "覆盖合法方法/URI/ISO8601 时间戳/区域/服务/密钥与非法方法、非法时间格式、相对路径及空凭据共 32 组 SigV4 签名校验。",
+  "mutant": [
+    "    if !core::is_amz_date(amz_date) {",
+    "    if amz_date.len == 0 {"
+  ]
+}
