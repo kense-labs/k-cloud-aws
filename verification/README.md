@@ -1,6 +1,6 @@
 # 有限域契约验证
 
-- 实现提交 `4e6c9afe01d21cd2c8a220260e752c418d85e7b0`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `fc1226266e04353798d05b765cbe181bdfdd15f1`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为纯 K AWS Signature Version 4（SigV4）请求签名器，完整实现 FIPS 180-4 SHA-256、RFC 2104 HMAC-SHA256、规范请求拼接、四级派生密钥链与 Authorization 签发。
 - [独立判据及枚举](model.k) 生成 36 个观察值，期望为真的有 2 个，为假的有 34 个。
 - 输入边界为覆盖合法方法/URI/ISO8601 时间戳/区域/服务/密钥与非法方法、非法时间格式、相对路径及空凭据共 32 组 SigV4 签名校验。
