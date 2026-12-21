@@ -2,12 +2,15 @@ namespace cloud_aws_core;
 
 import std;
 
-fn rotr32(x: i64, n: i64) -> i64 {
+inline fn _k_at(b: const u8[:], i: i64) -> u8 {
+    return if i >= 0 && i < b.len { b[i] } else { 0 };
+}
+inline fn rotr32(x: i64, n: i64) -> i64 {
     let v = x & 4294967295;
     return ((v >> n) | ((v << (32 - n)) & 4294967295)) & 4294967295;
 }
 
-fn sha256(msg: const u8[:], out: u8[32]&) {
+inline fn sha256(msg: const u8[:], out: u8[32]&) {
     let k: i64[64] = [
         1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221,
         3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580,
@@ -38,19 +41,19 @@ fn sha256(msg: const u8[:], out: u8[32]&) {
     while off < buf.len {
         for i in 0..16 {
             let p = off + i * 4;
-            w[i] = ((buf[p] as i64) << 24) | ((buf[p + 1] as i64) << 16) | ((buf[p + 2] as i64) << 8) | buf[p + 3];
+            w[(i) & 63] = ((_k_at(buf[..], p) as i64) << 24) | ((_k_at(buf[..], p + 1) as i64) << 16) | ((_k_at(buf[..], p + 2) as i64) << 8) | _k_at(buf[..], p + 3);
         }
         for i in 16..64 {
-            let s0 = rotr32(w[i - 15], 7) ^ rotr32(w[i - 15], 18) ^ ((w[i - 15] & 4294967295) >> 3);
-            let s1 = rotr32(w[i - 2], 17) ^ rotr32(w[i - 2], 19) ^ ((w[i - 2] & 4294967295) >> 10);
-            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & 4294967295;
+            let s0 = rotr32(w[(i - 15) & 63], 7) ^ rotr32(w[(i - 15) & 63], 18) ^ ((w[(i - 15) & 63] & 4294967295) >> 3);
+            let s1 = rotr32(w[(i - 2) & 63], 17) ^ rotr32(w[(i - 2) & 63], 19) ^ ((w[(i - 2) & 63] & 4294967295) >> 10);
+            w[(i) & 63] = (w[(i - 16) & 63] + s0 + w[(i - 7) & 63] + s1) & 4294967295;
         }
         var a = h[0]; var b = h[1]; var c = h[2]; var d = h[3];
         var e = h[4]; var f = h[5]; var g = h[6]; var hv = h[7];
         for i in 0..64 {
             let S1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25);
             let ch = (e & f) ^ (((~e) & 4294967295) & g);
-            let t1 = (hv + S1 + ch + k[i] + w[i]) & 4294967295;
+            let t1 = (hv + S1 + ch + k[(i) & 63] + w[(i) & 63]) & 4294967295;
             let S0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22);
             let maj = (a & b) ^ (a & c) ^ (b & c);
             let t2 = (S0 + maj) & 4294967295;
@@ -64,14 +67,14 @@ fn sha256(msg: const u8[:], out: u8[32]&) {
         off += 64;
     }
     for i in 0..8 {
-        out[i * 4] = ((h[i] >> 24) & 255) as u8;
-        out[i * 4 + 1] = ((h[i] >> 16) & 255) as u8;
-        out[i * 4 + 2] = ((h[i] >> 8) & 255) as u8;
-        out[i * 4 + 3] = (h[i] & 255) as u8;
+        out[(i * 4) & 31] = ((h[(i) & 7] >> 24) & 255) as u8;
+        out[(i * 4 + 1) & 31] = ((h[(i) & 7] >> 16) & 255) as u8;
+        out[(i * 4 + 2) & 31] = ((h[(i) & 7] >> 8) & 255) as u8;
+        out[(i * 4 + 3) & 31] = (h[(i) & 7] & 255) as u8;
     }
 }
 
-fn hmac_sha256(key: const u8[:], msg: const u8[:], out: u8[32]&) {
+inline fn hmac_sha256(key: const u8[:], msg: const u8[:], out: u8[32]&) {
     var kblock: u8[64] = [0; 64];
     if key.len > 64 {
         var kh: u8[32] = [0; 32];
@@ -91,11 +94,11 @@ fn hmac_sha256(key: const u8[:], msg: const u8[:], out: u8[32]&) {
     sha256(outer[..], out);
 }
 
-fn hex_nibble(v: i64) -> u8 {
+inline fn hex_nibble(v: i64) -> u8 {
     return (if v < 10 { 48 + v } else { 87 + v }) as u8;
 }
 
-fn to_hex64(dig: const u8[:], out: u8[>..]&) {
+inline fn to_hex64(dig: const u8[:], out: u8[>..]&) {
     out.clear();
     for i in 0..32 {
         let b = dig[i] as i64;
@@ -104,11 +107,11 @@ fn to_hex64(dig: const u8[:], out: u8[>..]&) {
     }
 }
 
-fn valid_method(m: const u8[:]) -> bool {
+inline fn valid_method(m: const u8[:]) -> bool {
     return m == "GET" || m == "PUT" || m == "POST" || m == "DELETE" || m == "HEAD";
 }
 
-fn is_amz_date(d: const u8[:]) -> bool {
+inline fn is_amz_date(d: const u8[:]) -> bool {
     if d.len != 16 || d[8] != 84 || d[15] != 90 { return false; }
     for i in 0..16 {
         if i == 8 || i == 15 { continue; }

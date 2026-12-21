@@ -11,7 +11,7 @@ struct SigV4Result {
     authorization: u8[..255] = "",
 }
 
-fn aws_diagnostic(rc: i64) -> const u8[:] {
+inline fn aws_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid_http_method_or_uri"; }
     if rc == 2 { return "invalid_amz_timestamp"; }
